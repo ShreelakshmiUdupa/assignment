@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Management</title>
+
+  <style>
+    /* Background Gradient Animation */
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #ff8ad8, #b47bff, #ff9ce6, #c77dff);
+      background-size: 400% 400%;
+      animation: gradientFlow 12s ease infinite;
+      margin: 0;
+      padding: 20px;
+      color: #fff;
+    }
+
+    @keyframes gradientFlow {
+      0% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+      100% { background-position: 0% 0%; }
+    }
+
+    h1, h2 {
+      text-align: center;
+      color: #ffffff;
+      text-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      animation: fadeIn 1.2s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Card Glass Effect */
+    .card {
+      max-width: 600px;
+      margin: 20px auto;
+      background: rgba(255, 255, 255, 0.25);
+      padding: 20px 30px;
+      border-radius: 14px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 4px 25px rgba(0,0,0,0.25);
+      animation: fadeIn 1.4s ease forwards;
+      color: #000;
+    }
+
+    /* User List Items */
+    #userList li {
+      background: linear-gradient(135deg, #ff9ce6, #c77dff);
+      padding: 12px 15px;
+      margin: 10px 0;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+      animation: slideUp 0.4s ease forwards;
+      transition: transform 0.2s ease;
+    }
+
+    #userList li:hover {
+      transform: scale(1.03);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Delete Button */
+    #userList button {
+      background: linear-gradient(135deg, #ff5f8d, #ff2c75);
+      border: none;
+      padding: 7px 12px;
+      color: #fff;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    #userList button:hover {
+      transform: scale(1.1);
+      opacity: 0.9;
+    }
+
+    /* Form Labels */
+    form label {
+      font-weight: bold;
+      margin-top: 10px;
+      display: block;
+      color: #000;
+    }
+
+    form input {
+      width: 100%;
+      padding: 10px;
+      margin-top: 5px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-bottom: 10px;
+      background: rgba(255, 255, 255, 0.8);
+      transition: 0.2s ease;
+    }
+
+    form input:focus {
+      outline: none;
+      transform: scale(1.02);
+      border-color: #b47bff;
+    }
+
+    /* Submit Button */
+    form button {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, #b47bff, #ff74c6);
+      border: none;
+      color: white;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.2s ease;
+    }
+
+    form button:hover {
+      transform: scale(1.03);
+      opacity: 0.9;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>User Management</h1>
+
+  <div class="card">
+    <h2>Users</h2>
+    <ul id="userList"></ul>
+  </div>
+
+  <div class="card">
+    <h2>Add User</h2>
+
+    <form id="addUserForm">
+      <label for="name">Name:</label>
+      <input type="text" id="name" name="name">
+
+      <label for="email">Email:</label>
+      <input type="email" id="email" name="email">
+
+      <label for="password">Password:</label>
+      <input type="password" id="password" name="password">
+
+      <button type="submit">Add User</button>
+    </form>
+  </div>
+
+  <script>
+    const fetchUsers = () => {
+      fetch('/users')
+        .then(res => res.json())
+        .then(users => {
+          const userList = document.getElementById('userList');
+          userList.innerHTML = '';
+          users.forEach(user => {
+            const li = document.createElement('li');
+            li.textContent = `${user.name} - ${user.email}`;
+            const btn = document.createElement('button');
+            btn.textContent = 'Delete';
+            btn.onclick = () => deleteUser(user._id);
+            li.appendChild(btn);
+            userList.appendChild(li);
+          });
+        });
+    };
+
+    const deleteUser = id => {
+      fetch(`/users/${id}`, { method: 'DELETE' })
+        .then(() => fetchUsers());
+    };
+
+    document.getElementById('addUserForm').onsubmit = e => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const user = {};
+      fd.forEach((v, k) => user[k] = v);
+
+      fetch('/users', {
+        method: 'POST',
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(user)
+      }).then(() => {
+        e.target.reset();
+        fetchUsers();
+      });
+    };
+
+    window.onload = fetchUsers;
+  </script>
+</body>
+</html>
